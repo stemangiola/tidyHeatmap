@@ -634,7 +634,28 @@ type_to_annot_function = list(
   "numeric" = anno_numeric
 )
 
-get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation, palette_annotation, type, x_y_annot_cols, size, ...){
+#' Order distinct annotation or split rows to match matrix dimension names
+#'
+#' @param .data A tibble containing at least `key_col`.
+#' @param key_col The column matching the matrix row or column names.
+#' @param target_names Optional character vector of matrix row or column names.
+#'
+#' @return `.data` ordered to match `target_names`, or sorted by `key_col` if unavailable.
+order_by_dimnames <- function(.data, key_col, target_names = NULL) {
+  key_col <- enquo(key_col)
+
+  if (!is.null(target_names)) {
+    key_chr <- as.character(pull(.data, !!key_col)) %>% replace_na("NA")
+    idx <- match(target_names, key_chr)
+    if (length(idx) == length(target_names) && !anyNA(idx)) {
+      return(.data[idx, , drop = FALSE])
+    }
+  }
+
+  arrange(.data, !!key_col)
+}
+
+get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation, palette_annotation, type, x_y_annot_cols, size, mat_dimnames = NULL, ...){
   
   # Comply with CRAN NOTES 
   data = NULL
@@ -673,12 +694,12 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
 	  mutate(col_orientation = map_chr(orientation, ~ if (.x == "column") quo_name(.column) else if (.x == "row") quo_name(.row))) 
 
 
-  return_factor_ordering_by_col_or_row_names <- function(.data, col, orient) {
+  return_factor_ordering_by_col_or_row_names <- function(.data, col, orient, target_names = NULL) {
     .data %>%
       ungroup() %>%
       select(all_of(c(orient, col))) %>%
       distinct() %>% 
-      arrange(!!as.symbol(orient)) %>%
+      order_by_dimnames(!!as.symbol(orient), target_names) %>%
       select(all_of(col)) %>% 
       pull(1)
   }
@@ -687,7 +708,14 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
   # Add data
   df = 
     df %>%
-    mutate( data = map2(col_name,  col_orientation, ~ return_factor_ordering_by_col_or_row_names(!!.data_, .x, .y) ) ) 
+    mutate(data = pmap(list(col_name, col_orientation, orientation), ~ {
+      target_names <- if (!is.null(mat_dimnames)) {
+        if (..3 == "row") mat_dimnames[[1]] else if (..3 == "column") mat_dimnames[[2]] else NULL
+      } else {
+        NULL
+      }
+      return_factor_ordering_by_col_or_row_names(!!.data_, ..1, ..2, target_names)
+    })) 
   
   # Check and handle NA/NaN values in data before processing
   df = df %>%
@@ -833,7 +861,8 @@ get_group_annotation = function(
   .data, .column, .row, .abundance, palette_annotation,
   group_label_fontsize = 8,
   show_group_name = TRUE,
-  group_strip_height = unit(9, "pt")
+  group_strip_height = unit(9, "pt"),
+  mat_dimnames = NULL
 ) {
   
   # Comply with CRAN NOTES
@@ -886,7 +915,7 @@ get_group_annotation = function(
       .data %>%
       ungroup() %>%
       distinct(!!.row, !!as.symbol(x_y_annotation_cols$row)) %>%
-      arrange(!!.row) %>%
+      order_by_dimnames(!!.row, mat_dimnames[[1]]) %>%
       pull(!!as.symbol(x_y_annotation_cols$row))
     
     # Handle NA/NaN values in row_split
@@ -941,7 +970,7 @@ get_group_annotation = function(
         .data %>%
         ungroup() %>%
         distinct(!!.column, !!as.symbol(x_y_annotation_cols$column)) %>%
-        arrange(!!.column) %>%
+        order_by_dimnames(!!.column, mat_dimnames[[2]]) %>%
         pull(!!as.symbol(x_y_annotation_cols$column))
       
       # Handle NA/NaN values in col_split

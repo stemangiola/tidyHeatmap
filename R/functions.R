@@ -113,6 +113,13 @@ input_heatmap = function(.data,
 			unnest(data)
 	}
 	
+	col_order = abundance_tbl %>%
+		distinct(!!.horizontal) %>%
+		arrange(!!.horizontal) %>%
+		pull(!!.horizontal) %>%
+		as.character() %>%
+		replace_na("NA")
+
 	abundance_tbl = abundance_tbl %>%
 		distinct(!!.vertical,!!.horizontal,!!.abundance) %>%
 		
@@ -124,6 +131,10 @@ input_heatmap = function(.data,
 	abundance_mat =
 		abundance_tbl %>%
 		as_matrix(rownames = quo_name(.vertical)) 
+
+	if (all(col_order %in% colnames(abundance_mat))) {
+		abundance_mat = abundance_mat[, col_order, drop = FALSE]
+	}
 	 
 	# Colors tiles
 	# If palette_value is a function pass it directly, otherwise check if the character array is of length 3
@@ -219,7 +230,8 @@ add_grouping = function(my_input_heatmap){
 		palette_annotation,
 		group_label_fontsize = my_input_heatmap@arguments$group_label_fontsize %||% 8,
 		show_group_name = my_input_heatmap@arguments$show_group_name %||% TRUE,
-		group_strip_height = my_input_heatmap@arguments$group_strip_height %||% unit(9, "pt")
+		group_strip_height = my_input_heatmap@arguments$group_strip_height %||% unit(9, "pt"),
+		mat_dimnames = dimnames(my_input_heatmap@input[[1]])
 	)
 	
 	# Isolate top annotation
@@ -350,7 +362,7 @@ add_annotation = function(my_input_heatmap,
 		get_top_left_annotation( !!.horizontal,
 														 !!.vertical,
 														 !!.abundance,
-														 !!annotation,	palette_annotation,	type, x_y_annot_cols, size, ...)
+														 !!annotation,	palette_annotation,	type, x_y_annot_cols, size, mat_dimnames = dimnames(my_input_heatmap@input[[1]]), ...)
 	
 	# Number of grouping
 	how_many_discrete = .data_annot %>% filter(annot_type=="discrete") %>% nrow
