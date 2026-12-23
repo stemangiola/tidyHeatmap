@@ -889,6 +889,12 @@ test_that("annotation_tile and grouping match matrix order for character columns
   library(dplyr)
   library(tidyr)
 
+  # The bug only shows in locales that do not sort capital letters first,
+  # so do not rely on the locale the tests are run in
+  old_collate <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", old_collate), add = TRUE)
+  suppressWarnings(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))
+
   protein_names <- c(
     "BTLA17plex",
     "BetaHCG24plex",

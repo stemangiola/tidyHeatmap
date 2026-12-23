@@ -1,6 +1,11 @@
 \name{NEWS}
 \title{News for Package \pkg{tidyHeatmap}}
 
+\section{Changes in version 1.13.5}{
+	\itemize{
+		\item Fixed annotations and column groups being assigned to the wrong columns when \code{.column} is a character vector with mixed-case names (see GitHub issue #169). Without clustering, character columns may now appear in a different order, with capital letters before lowercase.
+	}}
+
 \section{Changes in version 1.13.4}{
 	\itemize{
 		\item Removed use of \code{purrr::when()}, which is defunct in purrr 1.3.0.
