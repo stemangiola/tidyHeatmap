@@ -117,8 +117,11 @@ input_heatmap = function(.data,
 		distinct(!!.vertical,!!.horizontal,!!.abundance) %>%
 		
 		# Arrange both columns and rows
-		# do not leave the order of appearence dictate the order of columns and rows
-		pivot_wider(names_from =  !!.horizontal, values_from =  !!.abundance, names_sort = TRUE) |> 
+		# do not leave the order of appearence dictate the order of columns and rows.
+		# Use arrange() for both, as annotations and groupings do: names_sort = TRUE
+		# sorts by locale, while arrange() does not, misaligning annotations (#169)
+		arrange(!!.horizontal) |>
+		pivot_wider(names_from =  !!.horizontal, values_from =  !!.abundance) |> 
 		arrange(!!.vertical)
 	
 	abundance_mat =

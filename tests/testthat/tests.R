@@ -885,6 +885,104 @@ test_that("annotation ordering",{
   
 })
 
+test_that("annotation_tile and grouping match matrix order for character columns (issue #169)", {
+  library(dplyr)
+  library(tidyr)
+
+  # The bug only shows in locales that do not sort capital letters first,
+  # so do not rely on the locale the tests are run in
+  old_collate <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", old_collate), add = TRUE)
+  suppressWarnings(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))
+
+  protein_names <- c(
+    "BTLA17plex",
+    "BetaHCG24plex",
+    "IL247plex",
+    "IL2247plex",
+    "SCF24plex",
+    "sCD40L47plex"
+  )
+
+  plex_data <- tidyr::expand_grid(
+    sample = paste0("S", 1:3),
+    protein = protein_names
+  ) |>
+    mutate(
+      value = row_number() / 10,
+      protein_label = paste0("lbl_", protein),
+      protein_group = if_else(protein %in% c("BTLA17plex", "SCF24plex"), "G1", "G2")
+    )
+
+  # Character column with tile annotation and column grouping
+  hm_char <- plex_data |>
+    group_by(protein_group) |>
+    tidyHeatmap::heatmap(
+      .row = sample,
+      .column = protein,
+      .value = value,
+      scale = "none"
+    ) |>
+    annotation_tile(protein_label)
+
+  mat_cols_char <- colnames(hm_char@input[[1]])
+  expected_labels_char <- paste0("lbl_", mat_cols_char)
+  expected_groups_char <- if_else(mat_cols_char %in% c("BTLA17plex", "SCF24plex"), "G1", "G2")
+
+  expect_equal(hm_char@top_annotation$annot[[1]], expected_labels_char)
+  expect_equal(hm_char@input$column_split, expected_groups_char)
+  expect_silent(as_ComplexHeatmap(hm_char))
+
+  # Factor column with custom levels
+  plex_factor <- plex_data |>
+    mutate(protein = factor(protein, levels = rev(protein_names)))
+
+  hm_fac <- plex_factor |>
+    tidyHeatmap::heatmap(
+      .row = sample,
+      .column = protein,
+      .value = value,
+      scale = "none"
+    ) |>
+    annotation_tile(protein_label)
+
+  mat_cols_fac <- colnames(hm_fac@input[[1]])
+  expect_equal(mat_cols_fac, rev(protein_names))
+  expect_equal(hm_fac@top_annotation$annot[[1]], paste0("lbl_", mat_cols_fac))
+
+  # Sparse matrix with character column
+  hm_sparse <- plex_data |>
+    filter(!(sample == "S1" & protein == "BTLA17plex")) |>
+    tidyHeatmap::heatmap(
+      .row = sample,
+      .column = protein,
+      .value = value,
+      scale = "none"
+    ) |>
+    annotation_tile(protein_label)
+
+  expect_equal(
+    hm_sparse@top_annotation$annot[[1]],
+    paste0("lbl_", colnames(hm_sparse@input[[1]]))
+  )
+
+  # Drawn example from issue #169. Clustering is off because the samples are
+  # evenly spaced, so tied dendrograms could change the plot between systems
+  p <- plex_data |>
+    mutate(protein_label = protein) |>
+    tidyHeatmap::heatmap(
+      .row = sample,
+      .column = protein,
+      .value = value,
+      scale = "none",
+      cluster_rows = FALSE,
+      cluster_columns = FALSE
+    ) |>
+    annotation_tile(protein_label)
+
+  vdiffr::expect_doppelganger("annotation tile character column issue 169", p)
+})
+
 test_that("annotation_group passes aesthetics and works with grouping columns", {
   library(tidyHeatmap)
   library(dplyr)
