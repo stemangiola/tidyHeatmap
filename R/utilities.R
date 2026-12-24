@@ -774,7 +774,9 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
 				# If it is a list of colors
 				else
 				    if (is(.x, "factor")) {
-				      palette_annotation$discrete[[.y]] |> _[seq_len(length(levels(.x)))] %>% set_names(levels(.x))
+				      palette = palette_annotation$discrete[[.y]]
+				      if (nlevels(.x) > length(palette)) palette = colorRampPalette(palette)(nlevels(.x))
+				      palette[seq_len(nlevels(.x))] %>% set_names(levels(.x))
 
 				    } else {
 				      colorRampPalette(palette_annotation$discrete[[.y]])(length(unique(.x))) %>% set_names(unique(.x))
