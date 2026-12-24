@@ -595,6 +595,32 @@ test_that("split",{
 	
 })
 
+test_that("split_rows and split_columns accept correlation and function distances", {
+  set.seed(1)
+  df <- tidyr::expand_grid(gene = paste0("g", 1:8), sample = paste0("s", 1:6))
+  df$value <- runif(nrow(df))
+  mat <- heatmap(df, gene, sample, value)@input[[1]]
+  groups <- function(d) unname(stats::cutree(stats::hclust(d), k = 3))
+
+  for (method in c("pearson", "spearman", "kendall")) {
+    hm <- heatmap(df, gene, sample, value,
+      clustering_distance_rows = method, clustering_distance_columns = method
+    ) |> split_rows(3) |> split_columns(3)
+
+    expect_equal(unname(hm@input$row_split), groups(as.dist(1 - cor(t(mat), method = method))))
+    expect_equal(unname(hm@input$column_split), groups(as.dist(1 - cor(mat, method = method))))
+  }
+
+  manhattan <- list(
+    function(m) stats::dist(m, method = "manhattan"),
+    function(x, y) sum(abs(x - y))
+  )
+  for (distance in manhattan) {
+    hm <- heatmap(df, gene, sample, value, clustering_distance_rows = distance) |> split_rows(3)
+    expect_equal(unname(hm@input$row_split), groups(stats::dist(mat, method = "manhattan")))
+  }
+})
+
 test_that("legend",{
 	
 	p = 

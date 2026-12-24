@@ -1143,6 +1143,17 @@ list_drop_null = function(.data){
   .data[!sapply(.data, is.null)] 
 }
 
+# Distance between the rows of a matrix, as ComplexHeatmap::Heatmap() computes it
+cluster_distance = function(mat, method) {
+  if (is.function(method)) {
+    if (length(formals(method)) == 1) method(mat) else ComplexHeatmap::dist2(mat, method)
+  } else if (method %in% c("pearson", "spearman", "kendall")) {
+    stats::as.dist((1 - stats::cor(t(mat), use = "pairwise.complete.obs", method = method)) / 2)
+  } else {
+    dist(mat, method = method)
+  }
+}
+
 #' Scale counts in a robust way against sd == 0 
 #' 
 #' @param y A numerical array
