@@ -733,8 +733,8 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
 	      call_args <-  list(x     = ..1, which = ..3)
 	      
 	      # anno_numeric does not have height argument
-	      if(..2 %in% c("point","bar","line")) call_args = call_args |> c(list(height = size))
-	      else if(..2 %in% c("numeric")) call_args = call_args |> c(list(width = size))
+	      size_arg = if (..3 == "row" || ..2 == "numeric") "width" else "height"
+	      if (!is.null(size) && !size_arg %in% names(dots_args)) call_args[[size_arg]] = size
 	      
 	      if(..2 %in% c("numeric") & !"bg_gp" %in% names(dots_args))
 	        call_args = call_args |> c(list(bg_gp = gpar(fill = "grey70", col = NA)))   

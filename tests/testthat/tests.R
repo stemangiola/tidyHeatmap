@@ -633,6 +633,27 @@ test_that("size annotation",{
 	
 })
 
+test_that("size sets the width of row annotations and the height of column annotations", {
+  df <- tidyr::expand_grid(sample = c("s1", "s2"), gene = c("g1", "g2", "g3"))
+  df$value <- seq_len(nrow(df))
+  df$gene_score <- as.numeric(factor(df$gene))
+  df$sample_score <- as.numeric(factor(df$sample))
+  hm <- heatmap(df, gene, sample, value)
+  width <- function(p) grid::convertWidth(as_ComplexHeatmap(p)@left_annotation@width, "cm", valueOnly = TRUE)
+  height <- function(p) grid::convertHeight(as_ComplexHeatmap(p)@top_annotation@height, "cm", valueOnly = TRUE)
+  size <- grid::unit(3, "cm")
+
+  for (f in list(annotation_bar, annotation_point, annotation_line)) {
+    expect_equal(width(f(hm, gene_score, size = size)), 3)
+    expect_equal(height(f(hm, sample_score, size = size)), 3)
+
+    # Without size, the default of ComplexHeatmap applies
+    expect_equal(width(f(hm, gene_score)), 1)
+    expect_equal(height(f(hm, sample_score)), 1)
+  }
+  expect_equal(width(annotation_numeric(hm, gene_score, size = size)), 3)
+})
+
 test_that("wrap heatmap for patchwork",{
 	
 	library(patchwork)
