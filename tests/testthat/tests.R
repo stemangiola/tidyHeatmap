@@ -965,6 +965,22 @@ test_that("annotation_tile and grouping match matrix order for character columns
     hm_sparse@top_annotation$annot[[1]],
     paste0("lbl_", colnames(hm_sparse@input[[1]]))
   )
+
+  # Drawn example from issue #169. Clustering is off because the samples are
+  # evenly spaced, so tied dendrograms could change the plot between systems
+  p <- plex_data |>
+    mutate(protein_label = protein) |>
+    tidyHeatmap::heatmap(
+      .row = sample,
+      .column = protein,
+      .value = value,
+      scale = "none",
+      cluster_rows = FALSE,
+      cluster_columns = FALSE
+    ) |>
+    annotation_tile(protein_label)
+
+  vdiffr::expect_doppelganger("annotation tile character column issue 169", p)
 })
 
 test_that("annotation_group passes aesthetics and works with grouping columns", {
