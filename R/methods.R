@@ -118,7 +118,8 @@ setMethod("as_ComplexHeatmap", "InputHeatmap", function(tidyHeatmap){
 				x[ind$index_column_wise], y[ind$index_column_wise], 
 				pch = ind$shape , 
 				size = unit(ind$size, "mm"), 
-				gp = gpar(col = NULL, fill=ind$color)
+				# Star (8) and asterisk (42) have no fill, so col is their color
+				gp = gpar(col = ifelse(ind$shape %in% c(8, 42), ind$color, "black"), fill=ind$color)
 			)
 		}
 		

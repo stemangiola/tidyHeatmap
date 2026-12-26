@@ -527,7 +527,9 @@ setMethod("layer_symbol", "InputHeatmap", function(.data,
 	
 	# Add color
 	if (quo_is_null(.color)) {
-		symbol_df = mutate(symbol_df, color = "#161616")
+		# Star and asterisk have no fill, their default is the black of the borders
+		default_color = if (symbol %in% c("star", "asterisk")) "black" else "#161616"
+		symbol_df = mutate(symbol_df, color = !!default_color)
 	} else {
 		symbol_df = mutate(symbol_df, color := !!.color)
 	}

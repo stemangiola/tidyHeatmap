@@ -23,14 +23,14 @@
 <rect x='52.55' y='304.70' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #7AB3A5;' />
 <rect x='361.18' y='52.55' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #426579;' />
 <rect x='361.18' y='304.70' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #440154;' />
-<line x1='197.30' y1='188.19' x2='216.43' y2='169.06' style='stroke-width: 0.75;' />
-<line x1='197.30' y1='169.06' x2='216.43' y2='188.19' style='stroke-width: 0.75;' />
-<line x1='193.33' y1='178.62' x2='220.39' y2='178.62' style='stroke-width: 0.75;' />
-<line x1='206.86' y1='192.15' x2='206.86' y2='165.09' style='stroke-width: 0.75;' />
-<line x1='197.30' y1='440.34' x2='216.43' y2='421.21' style='stroke-width: 0.75;' />
-<line x1='197.30' y1='421.21' x2='216.43' y2='440.34' style='stroke-width: 0.75;' />
-<line x1='193.33' y1='430.77' x2='220.39' y2='430.77' style='stroke-width: 0.75;' />
-<line x1='206.86' y1='444.30' x2='206.86' y2='417.24' style='stroke-width: 0.75;' />
+<line x1='197.30' y1='188.19' x2='216.43' y2='169.06' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='197.30' y1='169.06' x2='216.43' y2='188.19' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='193.33' y1='178.62' x2='220.39' y2='178.62' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='206.86' y1='192.15' x2='206.86' y2='165.09' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='197.30' y1='440.34' x2='216.43' y2='421.21' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='197.30' y1='421.21' x2='216.43' y2='440.34' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='193.33' y1='430.77' x2='220.39' y2='430.77' style='stroke-width: 0.75; stroke: #FFC0CB;' />
+<line x1='206.86' y1='444.30' x2='206.86' y2='417.24' style='stroke-width: 0.75; stroke: #FFC0CB;' />
 <text x='361.18' y='14.56' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='16.88px' lengthAdjust='spacingAndGlyphs'>col</text>
 <text transform='translate(14.56,304.70) rotate(-90)' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='21.27px' lengthAdjust='spacingAndGlyphs'>row</text>
 <line x1='51.13' y1='178.62' x2='22.78' y2='178.62' style='stroke-width: 0.75;' />

@@ -23,8 +23,8 @@
 <rect x='52.55' y='304.70' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #7AB3A5;' />
 <rect x='361.18' y='52.55' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #426579;' />
 <rect x='361.18' y='304.70' width='308.63' height='252.15' style='stroke-width: 0.75; stroke: none; fill: #440154;' />
-<text x='206.86' y='184.77' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>*</text>
-<text x='206.86' y='436.92' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>*</text>
+<text x='206.86' y='184.77' text-anchor='middle' style='font-size: 12.00px; fill: #A52A2A; font-family: sans;' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>*</text>
+<text x='206.86' y='436.92' text-anchor='middle' style='font-size: 12.00px; fill: #A52A2A; font-family: sans;' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>*</text>
 <text x='361.18' y='14.56' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='16.88px' lengthAdjust='spacingAndGlyphs'>col</text>
 <text transform='translate(14.56,304.70) rotate(-90)' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='21.27px' lengthAdjust='spacingAndGlyphs'>row</text>
 <line x1='51.13' y1='178.62' x2='22.78' y2='178.62' style='stroke-width: 0.75;' />
