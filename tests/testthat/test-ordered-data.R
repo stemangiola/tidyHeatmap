@@ -229,3 +229,9 @@ test_that("get_heatmap_data doesn't modify original heatmap object", {
   expect_equal(hm_original@input, hm_copy@input)
   expect_equal(hm_original@arguments, hm_copy@arguments)
 })
+test_that("grouped heatmap does not need base R >= 4.4 for %||%", {
+  p <- tidyHeatmap::N52 |>
+    dplyr::group_by(`Cell type`) |>
+    tidyHeatmap::heatmap(symbol_ct, UBR, `read count normalised log`)
+  expect_no_error(tidyHeatmap::as_ComplexHeatmap(p))
+})
