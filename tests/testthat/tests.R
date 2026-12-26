@@ -731,6 +731,12 @@ test_that("every level of a factor annotation gets a color when the palette is s
   expect_named(custom, levels(df$gene_factor))
   expect_length(unique(custom), 12)
   expect_equal(unname(custom[c(1, 12)]), c("#000000", "#FFFFFF"))
+
+  # Unused levels do not change the colors of the levels in use
+  df$gene_unused <- factor(rep(c("a", "b"), 12), levels = c("a", "b", "c"))
+  hm <- heatmap(df, gene, sample, value)
+  unused <- colors(annotation_tile(hm, gene_unused, palette = c("#000000", "#FFFFFF")))
+  expect_equal(unused[c("a", "b")], c(a = "#000000", b = "#FFFFFF"))
 })
 
 
