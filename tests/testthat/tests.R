@@ -595,6 +595,32 @@ test_that("split",{
 	
 })
 
+test_that("split_rows and split_columns accept correlation and function distances", {
+  set.seed(1)
+  df <- tidyr::expand_grid(gene = paste0("g", 1:8), sample = paste0("s", 1:6))
+  df$value <- runif(nrow(df))
+  mat <- heatmap(df, gene, sample, value)@input[[1]]
+  groups <- function(d) unname(stats::cutree(stats::hclust(d), k = 3))
+
+  for (method in c("pearson", "spearman", "kendall")) {
+    hm <- heatmap(df, gene, sample, value,
+      clustering_distance_rows = method, clustering_distance_columns = method
+    ) |> split_rows(3) |> split_columns(3)
+
+    expect_equal(unname(hm@input$row_split), groups(as.dist(1 - cor(t(mat), method = method))))
+    expect_equal(unname(hm@input$column_split), groups(as.dist(1 - cor(mat, method = method))))
+  }
+
+  manhattan <- list(
+    function(m) stats::dist(m, method = "manhattan"),
+    function(x, y) sum(abs(x - y))
+  )
+  for (distance in manhattan) {
+    hm <- heatmap(df, gene, sample, value, clustering_distance_rows = distance) |> split_rows(3)
+    expect_equal(unname(hm@input$row_split), groups(stats::dist(mat, method = "manhattan")))
+  }
+})
+
 test_that("legend",{
 	
 	p = 
@@ -631,6 +657,27 @@ test_that("size annotation",{
 	vdiffr::expect_doppelganger("size annotation", p)
 	
 	
+})
+
+test_that("size sets the width of row annotations and the height of column annotations", {
+  df <- tidyr::expand_grid(sample = c("s1", "s2"), gene = c("g1", "g2", "g3"))
+  df$value <- seq_len(nrow(df))
+  df$gene_score <- as.numeric(factor(df$gene))
+  df$sample_score <- as.numeric(factor(df$sample))
+  hm <- heatmap(df, gene, sample, value)
+  width <- function(p) grid::convertWidth(as_ComplexHeatmap(p)@left_annotation@width, "cm", valueOnly = TRUE)
+  height <- function(p) grid::convertHeight(as_ComplexHeatmap(p)@top_annotation@height, "cm", valueOnly = TRUE)
+  size <- grid::unit(3, "cm")
+
+  for (f in list(annotation_bar, annotation_point, annotation_line)) {
+    expect_equal(width(f(hm, gene_score, size = size)), 3)
+    expect_equal(height(f(hm, sample_score, size = size)), 3)
+
+    # Without size, the default of ComplexHeatmap applies
+    expect_equal(width(f(hm, gene_score)), 1)
+    expect_equal(height(f(hm, sample_score)), 1)
+  }
+  expect_equal(width(annotation_numeric(hm, gene_score, size = size)), 3)
 })
 
 test_that("wrap heatmap for patchwork",{

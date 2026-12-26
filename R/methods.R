@@ -1319,7 +1319,7 @@ setMethod("split_rows", "InputHeatmap", function(.data,
 	# Get clusters
 	hr = 
 		.data@input[[1]] |>
-		dist(method = distance_method) |>
+		cluster_distance(distance_method) |>
 		hclust(method = clustering_method)
 	
 	# Append to input
@@ -1399,7 +1399,7 @@ setMethod("split_columns", "InputHeatmap", function(.data,
 	hr = 
 		.data@input[[1]] |>
 		t() |>
-		dist(method = distance_method) |>
+		cluster_distance(distance_method) |>
 		hclust(method = clustering_method)
 	
 	# Append to input

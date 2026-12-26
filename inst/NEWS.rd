@@ -4,6 +4,10 @@
 \section{Changes in version 1.13.5}{
 	\itemize{
 		\item Fixed annotations and column groups being assigned to the wrong columns when \code{.column} is a character vector with mixed-case names (see GitHub issue #169). Without clustering, character columns may now appear in a different order, with capital letters before lowercase.
+		\item Annotations and grouping columns now accept missing values in numeric, factor and logical columns. Numeric \code{NA} is drawn as missing; other missing values, and missing groups, are labelled "NA" (see GitHub issue #168).
+		\item Fixed grouped heatmaps failing on R < 4.4 with \code{could not find function "\%||\%"}. The operator is now imported from rlang (see GitHub pull request #178).
+		\item Fixed \code{size} being ignored by \code{annotation_bar()}, \code{annotation_point()} and \code{annotation_line()} for row annotations, where it now sets the width.
+		\item \code{split_rows()} and \code{split_columns()} now support correlation distances (\code{"pearson"}, \code{"spearman"}, \code{"kendall"}) and distance functions, as already accepted by \code{ComplexHeatmap::Heatmap()}.
 		\item Fixed \code{annotation_tile()} leaving factor levels without a color when the factor has more levels than the palette has colors; the palette is now interpolated, as for character columns.
 	}}
 
