@@ -4,6 +4,7 @@
 \section{Changes in version 1.13.5}{
 	\itemize{
 		\item Fixed annotations and column groups being assigned to the wrong columns when \code{.column} is a character vector with mixed-case names (see GitHub issue #169). Without clustering, character columns may now appear in a different order, with capital letters before lowercase.
+		\item Fixed \code{annotation_tile()} leaving factor levels without a color when the factor has more levels than the palette has colors; the palette is now interpolated, as for character columns.
 	}}
 
 \section{Changes in version 1.13.4}{
