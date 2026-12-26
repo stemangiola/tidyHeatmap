@@ -4,6 +4,7 @@
 \section{Changes in version 1.13.5}{
 	\itemize{
 		\item Fixed annotations and column groups being assigned to the wrong columns when \code{.column} is a character vector with mixed-case names (see GitHub issue #169). Without clustering, character columns may now appear in a different order, with capital letters before lowercase.
+		\item Fixed \code{size} being ignored by \code{annotation_bar()}, \code{annotation_point()} and \code{annotation_line()} for row annotations, where it now sets the width.
 	}}
 
 \section{Changes in version 1.13.4}{
