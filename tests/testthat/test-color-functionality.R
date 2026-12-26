@@ -191,3 +191,20 @@ test_that("color and size columns work together for text", {
   
   vdiffr::expect_doppelganger("color_size_columns_text", p)
 })
+
+test_that("annotation_tile accepts an ordered factor", {
+  df <- expand.grid(g = paste0("g", 1:4), s = paste0("s", 1:4))
+  df$v <- seq_len(16)
+  df$o <- factor(rep(c("lo", "hi"), each = 8), levels = c("lo", "hi"), ordered = TRUE)
+  hm <- tidyHeatmap::heatmap(dplyr::as_tibble(df), g, s, v)
+
+  for (palette in list(NULL, c("red", "blue"))) {
+    res <- tidyHeatmap::annotation_tile(hm, o, palette = palette)
+    anno <- as_ComplexHeatmap(res)@top_annotation
+    expect_identical(names(anno@anno_list), "o")
+  }
+  expect_identical(
+    anno@anno_list$o@color_mapping@colors,
+    c(lo = "#FF0000FF", hi = "#0000FFFF")
+  )
+})

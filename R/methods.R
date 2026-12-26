@@ -427,7 +427,8 @@ setMethod("annotation_tile", "InputHeatmap", function(.data,
 	col_class = .data@data |>
 		ungroup() |>
 		select(!!.column) |>
-		sapply(class)
+		# The last class: c("ordered", "factor") counts as "factor"
+		sapply(function(x) tail(class(x), 1))
 	
 	# If annotation is discrete
 	palette_discrete = list()
