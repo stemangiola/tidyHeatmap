@@ -692,6 +692,9 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
   # Check and handle NA/NaN values in data before processing
   df = df %>%
     mutate(data = map(data, ~ {
+      # An ordered factor has two classes; the code below expects one
+      if (is.ordered(.x)) class(.x) <- "factor"
+
       # Numeric NA stays NA, ComplexHeatmap draws it as a missing value
       if (!is.numeric(.x) && (anyNA(.x) || anyNA(levels(.x)))) {
         warning("tidyHeatmap says: You have NA/NaN values in your annotation data. These will be replaced with 'NA'.")
