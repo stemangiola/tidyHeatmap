@@ -1,0 +1,47 @@
+name: Version and NEWS
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  version-news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # GitHub checks out the PR merged into its base branch, so the first
+          # parent (HEAD^1) is the base branch without the PR
+          fetch-depth: 2
+
+      - name: Check that the version is raised and NEWS is updated
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD)
+
+          # Changes to documentation, tests or CI alone need no new version
+          if ! echo "$changed" | grep -qE '^(R/|src/|NAMESPACE$)'; then
+            echo "No package code changed, nothing to check."
+            exit 0
+          fi
+
+          old=$(git show HEAD^1:DESCRIPTION | sed -n 's/^Version: *//p')
+          new=$(sed -n 's/^Version: *//p' DESCRIPTION)
+          failed=0
+
+          # sort -V orders version numbers, so the last one is the highest
+          highest=$(printf '%s\n' "$old" "$new" | sort -V | tail -n 1)
+          if [ "$new" = "$old" ] || [ "$new" != "$highest" ]; then
+            echo "::error file=DESCRIPTION::Raise the version: it is $new here and $old on the base branch."
+            failed=1
+          fi
+
+          # The new version must be named in NEWS, and this PR must edit NEWS
+          version_pattern="(^|[^0-9.])${new//./\\.}([^0-9.]|$)"
+          if ! echo "$changed" | grep -qx 'inst/NEWS.rd' || ! grep -qE "$version_pattern" inst/NEWS.rd; then
+            echo "::error file=inst/NEWS.rd::Describe this change in inst/NEWS.rd, under version $new."
+            failed=1
+          fi
+
+          [ "$failed" -eq 0 ] && echo "Version $old -> $new, and NEWS is updated."
+          exit $failed
