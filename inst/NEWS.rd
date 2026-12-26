@@ -4,6 +4,7 @@
 \section{Changes in version 1.13.5}{
 	\itemize{
 		\item Fixed annotations and column groups being assigned to the wrong columns when \code{.column} is a character vector with mixed-case names (see GitHub issue #169). Without clustering, character columns may now appear in a different order, with capital letters before lowercase.
+		\item \code{split_rows()} and \code{split_columns()} now support correlation distances (\code{"pearson"}, \code{"spearman"}, \code{"kendall"}) and distance functions, as already accepted by \code{ComplexHeatmap::Heatmap()}.
 	}}
 
 \section{Changes in version 1.13.4}{
