@@ -172,3 +172,23 @@ test_that("layer_symbol positions work correctly with randomly generated row/col
   # Verify the total number of symbols matches expected
   expect_equal(nrow(symbol_data), nrow(expected))
 })
+
+test_that("layers work with data columns named row and column", {
+  df <- expand.grid(
+    row = c("g1", "g2", "g3"),
+    column = c("s1", "s2"),
+    stringsAsFactors = FALSE
+  ) |>
+    mutate(value = 1:6) |>
+    as_tibble()
+  hm <- heatmap(df, .row = row, .column = column, .value = value)
+
+  symbols <- layer_point(hm, column == "s2")@layer_symbol
+  expect_identical(symbols$row, 1:3)
+  expect_identical(symbols$column, rep(2L, 3))
+
+  texts <- layer_text(hm, row == "g3", .value = row)@layer_text
+  expect_identical(texts$text, c("g3", "g3"))
+  expect_identical(texts$row, c(3L, 3L))
+  expect_identical(texts$column, 1:2)
+})

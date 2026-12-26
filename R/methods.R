@@ -1201,8 +1201,8 @@ setMethod("layer_text", "InputHeatmap", function(.data,
 	
 	# Comply with CRAN NOTES
 	. = NULL
-	column = NULL
-	row = NULL
+	.column_index = NULL
+	.row_index = NULL
 	
 	# Make col names
 	# Column names
@@ -1220,9 +1220,10 @@ setMethod("layer_text", "InputHeatmap", function(.data,
 	# Append which cells have to be signed
 	text_df = .data_drame |>
 		droplevels() |>
+		# The data may have columns named "row" or "column"
 		mutate(
-			column = match(as.character(!!.horizontal), mat_colnames),
-			row = match(as.character(!!.vertical), mat_rownames)
+			.column_index = match(as.character(!!.horizontal), mat_colnames),
+			.row_index = match(as.character(!!.vertical), mat_rownames)
 		) |>
 		filter(...) |>
 		mutate(text := as.character( !!enquo(.value) ))
@@ -1242,7 +1243,7 @@ setMethod("layer_text", "InputHeatmap", function(.data,
 	}
 	
 	.data@layer_text = .data@layer_text |>
-		bind_rows(text_df |> select(column, row, text, size, color))
+		bind_rows(text_df |> select(column = .column_index, row = .row_index, text, size, color))
 	
 	.data
 	

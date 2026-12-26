@@ -492,8 +492,8 @@ setMethod("layer_symbol", "InputHeatmap", function(.data,
 	
 	# Comply with CRAN NOTES
 	. = NULL
-	column = NULL
-	row = NULL
+	.column_index = NULL
+	.row_index = NULL
 	
 	# Make col names
 	# Column names
@@ -511,9 +511,10 @@ setMethod("layer_symbol", "InputHeatmap", function(.data,
 	# Append which cells have to be signed
 	symbol_df = .data_drame |>
 		droplevels() |>
+		# The data may have columns named "row" or "column"
 		mutate(
-			column = match(as.character(!!.horizontal), mat_colnames),
-			row = match(as.character(!!.vertical), mat_rownames)
+			.column_index = match(as.character(!!.horizontal), mat_colnames),
+			.row_index = match(as.character(!!.vertical), mat_rownames)
 		) |>
 		filter(...) |>
 		mutate(shape = symbol_dictionary[[!!symbol]])
@@ -533,7 +534,7 @@ setMethod("layer_symbol", "InputHeatmap", function(.data,
 	}
 	
 	.data@layer_symbol = .data@layer_symbol |>
-		bind_rows(symbol_df |> select(column, row, shape, size, color))
+		bind_rows(symbol_df |> select(column = .column_index, row = .row_index, shape, size, color))
 	
 	.data
 	
