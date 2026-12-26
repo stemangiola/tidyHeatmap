@@ -1182,3 +1182,20 @@ test_that("NA/NaN handling in annotations", {
 
 
 # not sure why I need the as_tibble here
+
+test_that("grouping arguments that are already set do not fail", {
+  grouped <- tidyHeatmap::N52 |>
+    dplyr::group_by(CAPRA_TOTAL) |>
+    tidyHeatmap::heatmap(symbol_ct, UBR, `read count normalised log`)
+
+  again <- grouped |> annotation_group(CAPRA_TOTAL)
+  expect_s4_class(as_ComplexHeatmap(again), "Heatmap")
+  expect_false(again@input$cluster_column_slices)
+
+  # A value given to heatmap() is kept
+  own <- tidyHeatmap::N52 |>
+    dplyr::group_by(CAPRA_TOTAL) |>
+    tidyHeatmap::heatmap(symbol_ct, UBR, `read count normalised log`, cluster_column_slices = TRUE)
+  expect_true(own@input$cluster_column_slices)
+  expect_s4_class(as_ComplexHeatmap(own), "Heatmap")
+})
