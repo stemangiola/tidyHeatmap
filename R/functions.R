@@ -233,11 +233,16 @@ add_grouping = function(my_input_heatmap){
 	my_input_heatmap@group_left_annotation = group_annotation$left_annotation 
 	
 	my_input = my_input_heatmap@input
+	# Assign by name: the arguments may already be there, from an earlier call
+	# or from `...` of heatmap(), and do.call() rejects a name given twice.
+	# A value of cluster_*_slices that is already set is kept.
 	if (!is.null(group_annotation$row_split)) {
-		my_input = c(my_input, list(row_split = group_annotation$row_split, cluster_row_slices = FALSE))
+		my_input$row_split = group_annotation$row_split
+		my_input$cluster_row_slices = my_input$cluster_row_slices %||% FALSE
 	}
 	if (!is.null(group_annotation$col_split)) {
-		my_input = c(my_input, list(column_split = group_annotation$col_split, cluster_column_slices = FALSE))
+		my_input$column_split = group_annotation$col_split
+		my_input$cluster_column_slices = my_input$cluster_column_slices %||% FALSE
 	}
 	my_input_heatmap@input = my_input
 	
