@@ -5,6 +5,7 @@
 #' @import dplyr
 #' @import tidyr
 #' @importFrom magrittr "%>%"
+#' @importFrom rlang %||%
 #' @importFrom rlang enquo
 #' @importFrom rlang quo_name
 #' @importFrom circlize colorRamp2
