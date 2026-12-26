@@ -94,7 +94,7 @@ input_heatmap = function(.data,
 			stop("tidyHeatmap says: you applied a transformation that introduced NaN.")
 		
 		# Check if log introduced -Inf
-		if (pull(abundance_tbl, !!.abundance) %>% min %>% equals(-Inf))
+		if (pull(abundance_tbl, !!.abundance) %>% min(na.rm = TRUE) %>% equals(-Inf))
 			stop("tidyHeatmap says: you applied a transformation that introduced negative infinite .value, was it log? If so please use log1p.")
 	}
 	

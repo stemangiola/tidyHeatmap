@@ -366,6 +366,19 @@ test_that("test log of 0",{
 	
 })
 
+test_that("transform works when the values contain NA", {
+  df <- tidyr::expand_grid(sample = c("s1", "s2"), gene = c("g1", "g2"))
+  df$value <- c(NA, 1, 3, 7)
+
+  hm <- heatmap(df, gene, sample, value, transform = log1p)
+  expect_equal(unname(hm@input[[1]]), matrix(log1p(c(NA, 1, 3, 7)), 2))
+
+  expect_error(
+    heatmap(df, gene, sample, value, transform = function(x) log(x - 1)),
+    "negative infinite"
+  )
+})
+
 test_that("test scale",{
 	
 	p=tidyHeatmap::heatmap(

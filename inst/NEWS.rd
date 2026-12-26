@@ -1,6 +1,11 @@
 \name{NEWS}
 \title{News for Package \pkg{tidyHeatmap}}
 
+\section{Changes in version 1.13.7}{
+	\itemize{
+		\item Fixed \code{heatmap()} with \code{transform} failing when the values contain \code{NA}.
+	}}
+
 \section{Changes in version 1.13.6}{
 	\itemize{
 		\item Fixed \code{annotation_group()} on an already grouped heatmap, and \code{cluster_row_slices} or \code{cluster_column_slices} passed to \code{heatmap()} with grouped data, failing with \code{formal argument matched by multiple actual arguments}.
