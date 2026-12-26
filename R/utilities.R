@@ -692,9 +692,10 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
   # Check and handle NA/NaN values in data before processing
   df = df %>%
     mutate(data = map(data, ~ {
-      if (length(.x) > 0 && any(is.na(.x) | is.nan(.x))) {
+      # Numeric NA stays NA, ComplexHeatmap draws it as a missing value
+      if (!is.numeric(.x) && (anyNA(.x) || anyNA(levels(.x)))) {
         warning("tidyHeatmap says: You have NA/NaN values in your annotation data. These will be replaced with 'NA'.")
-        replace_na(.x, "NA")
+        label_na(.x)
       } else {
         .x
       }
@@ -788,7 +789,7 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
 
 				# If it is a list of colors
 				else
-					colorRampPalette(palette_annotation$continuous[[.y]])(length(.x)) %>% colorRamp2(seq(min(.x), max(.x), length.out = length(.x)), .)
+					colorRampPalette(palette_annotation$continuous[[.y]])(length(.x)) %>% colorRamp2(seq(min(.x, na.rm = TRUE), max(.x, na.rm = TRUE), length.out = length(.x)), .)
 				
 			}
 			else NULL
@@ -892,7 +893,7 @@ get_group_annotation = function(
     # Handle NA/NaN values in row_split
     if (any(is.na(row_split) | is.nan(row_split))) {
       warning("tidyHeatmap says: You have NA/NaN values in your row grouping column. These will be replaced with 'NA'.")
-      row_split = replace_na(row_split, "NA")
+      row_split = label_na(row_split)
     }
     
     # Create array of colours
@@ -947,7 +948,7 @@ get_group_annotation = function(
       # Handle NA/NaN values in col_split
       if (any(is.na(col_split) | is.nan(col_split))) {
         warning("tidyHeatmap says: You have NA/NaN values in your column grouping column. These will be replaced with 'NA'.")
-        col_split = replace_na(col_split, "NA")
+        col_split = label_na(col_split)
       }
       
       # Create array of colours
@@ -1137,6 +1138,18 @@ get_grouping_columns = function(.data){
   if("groups" %in%  (.data %>% attributes %>% names))
     .data %>% attr("groups") %>% select(-.rows) %>% colnames()
   else c()
+}
+
+# Label missing values "NA". Numbers become a factor, which keeps their order
+label_na = function(x) {
+  if (is.numeric(x)) x = factor(x, levels = sort(unique(x)))
+  if (is.factor(x)) {
+    x = addNA(x, ifany = TRUE)
+    levels(x)[is.na(levels(x))] = "NA"
+    x
+  } else {
+    replace_na(as.character(x), "NA")
+  }
 }
 
 list_drop_null = function(.data){
