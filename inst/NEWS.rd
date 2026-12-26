@@ -8,6 +8,7 @@
 		\item Fixed grouped heatmaps failing on R < 4.4 with \code{could not find function "\%||\%"}. The operator is now imported from rlang (see GitHub pull request #178).
 		\item Fixed \code{size} being ignored by \code{annotation_bar()}, \code{annotation_point()} and \code{annotation_line()} for row annotations, where it now sets the width.
 		\item \code{split_rows()} and \code{split_columns()} now support correlation distances (\code{"pearson"}, \code{"spearman"}, \code{"kendall"}) and distance functions, as already accepted by \code{ComplexHeatmap::Heatmap()}.
+		\item Fixed \code{annotation_tile()} leaving factor levels without a color when the factor has more levels than the palette has colors; the palette is now interpolated, as for character columns.
 	}}
 
 \section{Changes in version 1.13.4}{

@@ -761,6 +761,32 @@ test_that("annotation tile factor colour order",{
 })
 
 
+test_that("every level of a factor annotation gets a color when the palette is shorter", {
+  df <- tidyr::expand_grid(sample = c("s1", "s2"), gene = sprintf("g%02d", 1:12))
+  df$value <- seq_len(nrow(df))
+  df$gene_character <- df$gene
+  df$gene_factor <- factor(df$gene)
+  hm <- heatmap(df, gene, sample, value)
+  colors <- function(p) p@left_annotation$color[[1]]
+
+  # The default palette has 9 colors
+  default <- colors(annotation_tile(hm, gene_factor))
+  expect_equal(default, colors(annotation_tile(hm, gene_character)))
+  expect_length(unique(default), 12)
+
+  custom <- colors(annotation_tile(hm, gene_factor, palette = c("#000000", "#FFFFFF")))
+  expect_named(custom, levels(df$gene_factor))
+  expect_length(unique(custom), 12)
+  expect_equal(unname(custom[c(1, 12)]), c("#000000", "#FFFFFF"))
+
+  # Unused levels do not change the colors of the levels in use
+  df$gene_unused <- factor(rep(c("a", "b"), 12), levels = c("a", "b", "c"))
+  hm <- heatmap(df, gene, sample, value)
+  unused <- colors(annotation_tile(hm, gene_unused, palette = c("#000000", "#FFFFFF")))
+  expect_equal(unused[c("a", "b")], c(a = "#000000", b = "#FFFFFF"))
+})
+
+
 test_that("patchwork padding",{
 	
 	p = 
