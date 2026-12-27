@@ -767,21 +767,46 @@ get_top_left_annotation = function(.data_, .column, .row, .abundance, annotation
   	
 		mutate(color = map2(annot, idx,  ~ {
 			if(.x %>% class %in% c("factor", "character", "logical")){
+				palette = palette_annotation$discrete[[.y]]
 				
 				# If is colorRamp 
-				if(is(palette_annotation$discrete[[.y]], "function"))
-					palette_annotation$discrete[[.y]]
+				if(is(palette, "function"))
+					palette
 				
-				# If it is a list of colors
+				# If it is a named vector of colors, match by category/level name
+				else if (!is.null(names(palette))) {
+					palette_names = names(palette)
+					if (anyNA(palette_names) || any(!nzchar(palette_names))) {
+						stop("tidyHeatmap says: Named color palettes must provide a name for every color.")
+					}
+					if (anyDuplicated(palette_names) > 0) {
+						stop("tidyHeatmap says: Named color palettes must not contain duplicate names.")
+					}
+					used_values = as.character(unique(.x))
+					missing_values = setdiff(used_values, palette_names)
+					if (length(missing_values) > 0) {
+						stop(sprintf(
+							"tidyHeatmap says: Named color palette is missing colors for: %s",
+							paste(missing_values, collapse = ", ")
+						))
+					}
+					if (is(.x, "factor")) {
+						present_levels = levels(.x)[levels(.x) %in% palette_names]
+						palette[present_levels]
+					} else {
+						palette[used_values]
+					}
+				}
+				
+				# If it is an unnamed vector of colors
 				else
 				    if (is(.x, "factor")) {
-				      palette = palette_annotation$discrete[[.y]]
 				      # Interpolate only if a level in use is beyond the palette, so unused levels do not change the colors
 				      if (max(as.integer(.x)) > length(palette)) palette = colorRampPalette(palette)(nlevels(.x))
 				      palette[seq_len(nlevels(.x))] %>% set_names(levels(.x))
 
 				    } else {
-				      colorRampPalette(palette_annotation$discrete[[.y]])(length(unique(.x))) %>% set_names(unique(.x))
+				      colorRampPalette(palette)(length(unique(.x))) %>% set_names(unique(.x))
 				    }			
 			  
 			} else if (.x %>% class %in% c("integer", "numerical", "numeric", "double")){

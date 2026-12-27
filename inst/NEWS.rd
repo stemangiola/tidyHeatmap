@@ -1,6 +1,11 @@
 \name{NEWS}
 \title{News for Package \pkg{tidyHeatmap}}
 
+\section{Changes in version 1.14.0}{
+	\itemize{
+		\item \code{annotation_tile()} (and deprecated \code{add_tile()}) now support named color vectors for categorical (character, factor, and logical) annotations, mapping colors by value or level name instead of position (see GitHub issue #161).
+	}}
+
 \section{Changes in version 1.13.6}{
 	\itemize{
 		\item Fixed \code{annotation_group()} on an already grouped heatmap, and \code{cluster_row_slices} or \code{cluster_column_slices} passed to \code{heatmap()} with grouped data, failing with \code{formal argument matched by multiple actual arguments}.
