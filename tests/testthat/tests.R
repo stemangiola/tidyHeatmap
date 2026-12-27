@@ -786,6 +786,121 @@ test_that("every level of a factor annotation gets a color when the palette is s
   expect_equal(unused[c("a", "b")], c(a = "#000000", b = "#FFFFFF"))
 })
 
+test_that("named color vectors map categorical tile annotations by name (issue #161)", {
+  df <- tibble::tibble(
+    row = rep(c("g1", "g2"), each = 3),
+    col = rep(c("s1", "s2", "s3"), times = 2),
+    val = c(1, 2, 3, 4, 5, 6),
+    cat = rep(c("alpha", "beta", "gamma"), times = 2),
+    cat_f = factor(rep(c("alpha", "beta", "gamma"), times = 2), levels = c("gamma", "alpha", "beta")),
+    flag = rep(c(TRUE, FALSE, TRUE), times = 2)
+  )
+  pal <- c(gamma = "#0000FF", alpha = "#FF0000", beta = "#00FF00")
+  hm <- heatmap(df, row, col, val)
+
+  # Character column via annotation_tile() and deprecated add_tile()
+  hm_char <- annotation_tile(hm, cat, palette = pal)
+  expect_equal(
+    hm_char@top_annotation$color[[1]][c("alpha", "beta", "gamma")],
+    c(alpha = "#FF0000", beta = "#00FF00", gamma = "#0000FF")
+  )
+  ch_char <- as_ComplexHeatmap(hm_char)
+  cm_char <- ch_char@top_annotation@anno_list$cat@color_mapping
+  expect_equal(
+    grDevices::col2rgb(ComplexHeatmap::map_to_colors(cm_char, c("alpha", "beta", "gamma"))),
+    grDevices::col2rgb(c("#FF0000", "#00FF00", "#0000FF"))
+  )
+
+  expect_warning(
+    hm_add_tile <- add_tile(hm, cat, palette = pal),
+    "deprecated"
+  )
+  expect_equal(
+    hm_add_tile@top_annotation$color[[1]][c("alpha", "beta", "gamma")],
+    c(alpha = "#FF0000", beta = "#00FF00", gamma = "#0000FF")
+  )
+
+  # Factor column preserves factor level order while matching names
+  hm_fac <- annotation_tile(hm, cat_f, palette = pal)
+  expect_equal(
+    hm_fac@top_annotation$color[[1]],
+    c(gamma = "#0000FF", alpha = "#FF0000", beta = "#00FF00")
+  )
+
+  # Factor with unused level: omitted unused level succeeds; supplied unused level stays in level order
+  df_unused <- dplyr::mutate(
+    df,
+    cat_unused = factor(rep(c("alpha", "beta", "alpha"), times = 2), levels = c("alpha", "beta", "unused"))
+  )
+  hm_unused <- heatmap(df_unused, row, col, val)
+  expect_equal(
+    annotation_tile(hm_unused, cat_unused, palette = c(beta = "#00FF00", alpha = "#FF0000"))@top_annotation$color[[1]],
+    c(alpha = "#FF0000", beta = "#00FF00")
+  )
+  expect_equal(
+    annotation_tile(hm_unused, cat_unused, palette = c(unused = "#111111", beta = "#00FF00", alpha = "#FF0000", extra = "#999999"))@top_annotation$color[[1]],
+    c(alpha = "#FF0000", beta = "#00FF00", unused = "#111111")
+  )
+
+  # Logical column
+  hm_log <- annotation_tile(hm, flag, palette = c("FALSE" = "#0000FF", "TRUE" = "#FF0000"))
+  expect_equal(
+    hm_log@top_annotation$color[[1]][c("TRUE", "FALSE")],
+    c("TRUE" = "#FF0000", "FALSE" = "#0000FF")
+  )
+
+  # Superset palette reused across subsets assigns identical colors (row annotation as well)
+  shared_pal <- c(delta = "#FFFF00", gamma = "#0000FF", alpha = "#FF0000", beta = "#00FF00")
+  df_sub <- dplyr::filter(df, cat %in% c("alpha", "gamma"))
+  hm_sub <- heatmap(df_sub, row, col, val) |> annotation_tile(cat, palette = shared_pal)
+  expect_equal(
+    hm_sub@top_annotation$color[[1]][c("alpha", "gamma")],
+    c(alpha = "#FF0000", gamma = "#0000FF")
+  )
+
+  df_row <- tibble::tibble(
+    row = rep(c("g1", "g2", "g3"), each = 2),
+    col = rep(c("s1", "s2"), times = 3),
+    val = 1:6,
+    rcat = rep(c("gamma", "alpha", "beta"), each = 2)
+  )
+  hm_row <- heatmap(df_row, row, col, val) |> annotation_tile(rcat, palette = shared_pal)
+  expect_equal(
+    hm_row@left_annotation$color[[1]][c("alpha", "beta", "gamma")],
+    c(alpha = "#FF0000", beta = "#00FF00", gamma = "#0000FF")
+  )
+
+  # NA annotation values are matched by "NA" after label_na()
+  df_na <- dplyr::mutate(df, cat = rep(c("alpha", NA, "gamma"), times = 2))
+  expect_warning(
+    hm_na <- heatmap(df_na, row, col, val) |>
+      annotation_tile(cat, palette = c(gamma = "#0000FF", "NA" = "#888888", alpha = "#FF0000")),
+    "NA/NaN values in your annotation data"
+  )
+  expect_equal(
+    hm_na@top_annotation$color[[1]][c("alpha", "NA", "gamma")],
+    c(alpha = "#FF0000", "NA" = "#888888", gamma = "#0000FF")
+  )
+
+  # Validation errors
+  expect_error(
+    annotation_tile(hm, cat, palette = c(alpha = "#FF0000", beta = "#00FF00")),
+    "missing colors for: gamma"
+  )
+  expect_error(
+    annotation_tile(hm, cat, palette = c(alpha = "#FF0000", "#00FF00", "#0000FF")),
+    "provide a name for every color"
+  )
+  expect_error(
+    annotation_tile(hm, cat, palette = stats::setNames(c("#FF0000", "#00FF00", "#0000FF"), c("alpha", "beta", NA))),
+    "provide a name for every color"
+  )
+  expect_error(
+    annotation_tile(hm, cat, palette = c(alpha = "#FF0000", alpha = "#00FF00", gamma = "#0000FF")),
+    "duplicate names"
+  )
+})
+
 
 test_that("patchwork padding",{
 	
